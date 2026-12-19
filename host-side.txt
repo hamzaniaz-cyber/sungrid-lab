@@ -1,0 +1,1 @@
+PASTE HERE the output of scripts/host-firewall.ps1 and scripts/take-snapshots.ps1 (real output only).

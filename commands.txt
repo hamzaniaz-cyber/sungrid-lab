@@ -1,0 +1,25 @@
+# Commands used (in order). Real output is in the evidence-*.txt files.
+
+# 1. Host: create host-only network 192.168.56.1/24, DHCP off
+#    VirtualBox > File > Tools > Network Manager > Host-only Networks
+
+# 2. Create VMs lab-ubuntu and field-server (Ubuntu Server). Temporary NAT adapter for install:
+sudo apt update && sudo apt install -y curl net-tools openssh-server
+
+# 3. Shut down, set Adapter 1 = Host-only, remove NAT adapter. Boot, then:
+ip -br a
+sudo cp 00-lab-ubuntu.yaml /etc/netplan/00-lab.yaml      # .20 file on field-server
+sudo chmod 600 /etc/netplan/00-lab.yaml
+sudo netplan apply
+
+# 4. Host (admin PowerShell): scripts/host-firewall.ps1
+# 5. Host: scripts/take-snapshots.ps1   (snapshot name: clean-lab)
+
+# 6. On lab-ubuntu:
+bash collect-evidence.sh 192.168.56.20
+# On field-server:
+bash collect-evidence.sh 192.168.56.10 --check-host
+
+# 7. Copy the files to the repo
+scp <user>@192.168.56.10:evidence-lab-ubuntu.txt evidence/
+scp <user>@192.168.56.20:evidence-field-server.txt evidence/
